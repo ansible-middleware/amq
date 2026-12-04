@@ -23,11 +23,21 @@
     dest: "/etc/systemd/system/{{ activemq.instance_name }}.service"
   register: activemq_uninstall_systemdunit
 
+- name: "Delete systemd unit override directories for {{ activemq.instance_name }}"
+  become: "{{ activemq_uninstall_require_privileges_escalation | default(true) }}"
+  ansible.builtin.file:
+    state: absent
+    dest: "{{ item }}"
+  loop:
+    - "/etc/systemd/system/{{ activemq.instance_name }}.service.d"
+    - "/etc/systemd/system/{{ activemq.instance_name }}.d"  # legacy path created by older collection versions
+  register: activemq_uninstall_systemd_overrides
+
 - name: Reload systemd
   become: "{{ activemq_uninstall_require_privileges_escalation | default(true) }}"
   ansible.builtin.systemd: # noqa no-handler definitely not a candidate for a handler
     daemon_reload: true
-  changed_when: activemq_uninstall_systemdunit.changed
+  changed_when: activemq_uninstall_systemdunit.changed or activemq_uninstall_systemd_overrides.changed
 
 - name: "Delete instance directory {{ activemq.instance_home }}"
   become: "{{ activemq_uninstall_require_privileges_escalation | default(true) }}"

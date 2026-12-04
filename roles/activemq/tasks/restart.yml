@@ -41,10 +41,11 @@
     - name: "Configure systemd unit override"
       ansible.builtin.template:
         src: amq_broker.d.service.j2
-        dest: "/etc/systemd/system/{{ activemq.instance_name }}.d/update_home.conf"
+        dest: "/etc/systemd/system/{{ activemq.instance_name }}.service.d/update_home.conf"
         owner: root
         group: root
         mode: '0644'
+
     - name: Restart service
       throttle: 1
       ansible.builtin.systemd:
@@ -52,10 +53,12 @@
         enabled: true
         state: restarted
         daemon_reload: true
+
     - name: "Delete systemd unit override"
       ansible.builtin.file:
-        path: "/etc/systemd/system/{{ activemq.instance_name }}.d/update_home.conf"
+        path: "/etc/systemd/system/{{ activemq.instance_name }}.service.d/update_home.conf"
         state: absent
+
     - name: Ensure daemon reload
       ansible.builtin.systemd:
         daemon_reload: true

@@ -8,7 +8,7 @@
   block:
     - name: "Ensure systemd unit override directory exists"
       ansible.builtin.file:
-        path: "/etc/systemd/system/{{ activemq.instance_name }}.d/"
+        path: "/etc/systemd/system/{{ activemq.instance_name }}.service.d"
         state: directory
         owner: root
         group: root
